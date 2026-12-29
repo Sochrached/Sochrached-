@@ -4,7 +4,7 @@ from datetime import datetime
 SERIES = [
     {
         "id": "my-bias-last-train",
-        "mangadex_id": "",          # Optional: auto cover/feed if listed
+        "mangadex_id": "984df7d5-ae4c-43c6-aa65-737b9f37e5ef",          # Optional: auto cover/feed if listed
         "rss_url": "",              # Optional: RSS/Atom feed URL if you have one
         "title": "My Bias Gets on the Last Train",
         "altTitle": "Last Train",
@@ -16,7 +16,7 @@ SERIES = [
     },
     {
         "id": "omniscient-readers-viewpoint",
-        "mangadex_id": "",          # Paste UUID if using MangaDex feed
+        "mangadex_id": "9a414441-bbad-43f1-a3a7-dc262ca790a3",          # Paste UUID if using MangaDex feed
         "rss_url": "",
         "title": "Omniscient Reader's Viewpoint",
         "altTitle": "ORV",
