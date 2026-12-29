@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SOCHRACHED — Tracker Hub</title>
+  <style>
+    :root {
+      --bg: #111215;
+      --surface: #1a1c20;
+      --surface-2: #24272d;
+      --surface-3: #2e323a;
+      --border: #343842;
+      --accent: #ef4444;
+      --accent-hot: #ff5a2c;
+      --ember: #f97316;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #fbbf24;
+      --green: #22c55e;
+      --blue: #2563eb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background:
+        radial-gradient(circle at 50% -12%, rgba(249, 115, 22, 0.14), transparent 44%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 78px;
+    }
+
+    .hidden { display: none !important; }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 14px;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--ember); }
+
+    .btn-primary, .btn-secondary {
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      border: none;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--ember)); color: #fff; }
+    .btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+    .btn-primary:disabled, .btn-secondary:disabled { opacity: 0.4; cursor: not-allowed; }
+    .w-full { width: 100%; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      background: rgba(17, 18, 21, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand { font-weight: 900; font-size: 15px; letter-spacing: 0.7px; cursor: pointer; white-space: nowrap; }
+    .brand span { color: var(--accent-hot); }
+    .nav-search { flex: 1; min-width: 0; padding: 7px 10px; font-size: 13px; }
+    .user-pill {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    /* Optional Account Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: rgba(0, 0, 0, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 370px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 18px;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { font-size: 17px; font-weight: 800; }
+    .auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
+    .auth-tab {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .auth-tab.active { background: #37211c; border-color: var(--ember); color: var(--text); }
+    .field { display: grid; gap: 5px; margin-bottom: 11px; }
+    .field label { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .auth-err { color: #fca5a5; font-size: 12px; min-height: 16px; margin-bottom: 8px; text-align: center; }
+
+    /* Home Sections */
+    .section { padding: 16px 14px 4px; }
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .section-head h2 {
+      font-size: 16px;
+      font-weight: 800;
+      border-left: 3px solid var(--ember);
+      padding-left: 9px;
+    }
+    .badge-count {
+      font-size: 11px;
+      color: var(--muted);
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .shelf {
+      display: flex;
+      gap: 11px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+    .shelf::-webkit-scrollbar { display: none; }
+    .card { flex: 0 0 132px; cursor: pointer; }
+    .poster-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .poster-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .rating-tag {
+      position: absolute;
+      top: 6px;
+      left: 6px;
+      background: rgba(17, 18, 21, 0.88);
+      color: var(--gold);
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    .type-tag {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      background: linear-gradient(135deg, var(--accent), var(--ember));
+      color: #fff;
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+    .card-title { font-size: 13px; font-weight: 700; margin-top: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .card-sub { font-size: 11px; color: var(--muted); }
+
+    .track-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 11px; }
+    .track-grid .card { flex: unset; }
+    .empty-box {
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 20px 14px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    /* Recently Updated Chapters — Vertical 2-Column Grid */
+    .recent-ch-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .recent-ch-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+    }
+    .recent-ch-card:active { border-color: var(--ember); }
+    .recent-ch-poster {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 2 / 3;
+      background: var(--surface-2);
+    }
+    .recent-ch-poster img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .ch-chip {
+      position: absolute;
+      bottom: 6px;
+      left: 6px;
+      background: rgba(17, 18, 21, 0.9);
+      border: 1px solid rgba(249, 115, 22, 0.55);
+      color: #fed7aa;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .recent-ch-body { padding: 8px 9px 10px; }
+    .recent-ch-series { font-size: 13px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .recent-ch-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Series Detail */
+    .detail-hero {
+      position: relative;
+      padding: 18px 14px;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .detail-blur {
+      position: absolute;
+      inset: 0;
+      background-size: cover;
+      background-position: center;
+      filter: blur(22px) brightness(0.28);
+      transform: scale(1.15);
+      z-index: 0;
+    }
+    .detail-inner { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; }
+    .detail-cover { width: 132px; aspect-ratio: 2 / 3; border-radius: 11px; object-fit: cover; border: 2px solid var(--border); }
+    .detail-title { font-size: 20px; font-weight: 800; }
+    .detail-pills { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+    .pill { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; background: var(--surface-2); border: 1px solid var(--border); color: var(--muted); }
+    .pill-hot { background: #c2410c; color: #fff; border: none; }
+    .detail-desc { font-size: 13px; color: #d1d5db; max-width: 540px; }
+    .detail-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; max-width: 420px; }
+
+    .box { margin: 12px 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .box h3 { font-size: 15px; margin-bottom: 10px; }
+    .ch-controls { display: flex; gap: 8px; margin-bottom: 10px; }
+    .ch-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+      cursor: pointer;
+    }
+    .ch-row.read { opacity: 0.65; border-color: rgba(34, 197, 94, 0.35); }
+    .ch-name { font-size: 14px; font-weight: 700; }
+    .ch-meta { font-size: 11px; color: var(--muted); }
+    .ch-status { font-size: 11px; font-weight: 800; color: var(--ember); }
+    .ch-row.read .ch-status { color: var(--green); }
+
+    /* ComicK-Inspired Chapter Hub */
+    .hub-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 14px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .hub-selects {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 6px;
+      padding: 10px 14px 0;
+    }
+    .hub-selects select { padding: 7px 8px; font-size: 12px; }
+    .hub-stamp { padding: 8px 14px 2px; font-size: 12px; color: var(--muted); }
+
+    .hub-banner {
+      margin: 10px 14px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 14px;
+    }
+    .hub-banner h2 { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .hub-banner p { font-size: 13px; color: var(--muted); }
+    .hub-banner a { color: #fb923c; text-decoration: none; font-weight: 600; }
+
+    .source-stack { display: grid; gap: 8px; padding: 0 14px; }
+    .search-row-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 12px;
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .search-row-btn:active { border-color: var(--ember); }
+    .row-icon { font-size: 15px; color: var(--muted); flex-shrink: 0; }
+    .flag { font-size: 11px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: var(--surface-3); color: #fed7aa; flex-shrink: 0; }
+
+    .official-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 12px 14px;
+      padding: 13px 14px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #c2410c, var(--accent));
+      color: #fff;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+    }
+
+    .note-box { margin: 0 14px 12px; }
+    .note-box textarea { min-height: 76px; resize: vertical; }
+    .note-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
+
+    .rate-panel {
+      margin: 0 14px 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      text-align: center;
+      border-bottom: 2px solid var(--ember);
+    }
+    .rate-status { font-size: 13px; font-weight: 700; color: var(--ember); margin-bottom: 10px; }
+    .stars-row { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .star-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .star-btn.active { color: var(--gold); border-color: var(--gold); background: #2c2418; }
+
+    .hub-mini-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin: 0 14px 12px;
+    }
+    .hub-mini-bar .right-tools { display: flex; gap: 6px; align-items: center; }
+
+    .prev-next-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 0 14px 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    .pn-btn {
+      padding: 13px 12px;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+    }
+    .pn-btn + .pn-btn { border-left: 1px solid var(--border); }
+    .pn-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .pn-btn strong { display: block; font-size: 15px; }
+    .pn-btn span { font-size: 11px; color: var(--muted); }
+
+    .comment-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0 14px 10px;
+    }
+    .comment-head { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .comment-head strong { color: var(--text); font-size: 13px; }
+    .comment-form { display: flex; gap: 8px; margin: 0 14px; }
+
+    .floating-next {
+      position: fixed;
+      right: 14px;
+      bottom: 14px;
+      z-index: 90;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- OPTIONAL ACCOUNT MODAL -->
+  <div id="authModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>SOCHRACHED Account</h3>
+        <button class="btn-secondary" style="padding:4px 9px;font-size:12px;" onclick="closeAuthModal()">✕</button>
+      </div>
+      <div class="auth-tabs">
+        <button id="tabSignup" class="auth-tab active" onclick="setAuthMode('signup')">Sign Up</button>
+        <button id="tabLogin" class="auth-tab" onclick="setAuthMode('login')">Log In</button>
+      </div>
+      <form onsubmit="submitAuth(event)">
+        <div class="field">
+          <label>Username</label>
+          <input id="authUser" type="text" placeholder="e.g., KaiReads" required />
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="authPass" type="password" placeholder="Min 4 characters" required />
+        </div>
+        <div id="authErr" class="auth-err"></div>
+        <button id="authSubmitBtn" type="submit" class="btn-primary w-full">Create Account</button>
+      </form>
+      <div id="signedInRow" class="hidden" style="margin-top:10px;">
+        <button class="btn-secondary w-full" onclick="logout()">Sign Out (Keep Guest Mode)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="brand" onclick="goHome()">SOCH<span>RACHED</span></div>
+    <input id="globalSearch" class="nav-search" type="text" placeholder="Search titles..." oninput="handleSearch(this.value)" />
+    <button id="userPill" class="user-pill" onclick="openAuthModal()">Account</button>
+  </header>
+
+  <!-- HOME -->
+  <main id="homeView">
+    <section class="section">
+      <div class="section-head">
+        <h2>Tracking / Bookmarked</h2>
+        <span class="badge-count" id="trackCount">0</span>
+      </div>
+      <div id="trackingContainer"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Latest Updates</h2>
+        <span class="badge-count" id="latestCount">0</span>
+      </div>
+      <div class="shelf" id="latestShelf"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Popular Series</h2>
+      </div>
+      <div class="shelf" id="popularShelf"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Recently Updated Chapters</h2>
+        <span class="badge-count" id="recentChCount">0</span>
+      </div>
+      <div class="recent-ch-grid" id="recentChaptersGrid"></div>
+    </section>
+  </main>
+
+  <!-- DETAIL -->
+  <main id="detailView" class="hidden">
+    <div class="detail-hero">
+      <div class="detail-blur" id="detailBlur"></div>
+      <div class="detail-inner">
+        <img id="detailCover" class="detail-cover" src="" alt="" />
+        <h1 id="detailTitle" class="detail-title"></h1>
+        <div id="detailPills" class="detail-pills"></div>
+        <p id="detailDesc" class="detail-desc"></p>
+        <div class="detail-actions">
+          <select id="trackStatusSelect" onchange="updateTrackStatus(this.value)">
+            <option value="">+ Track Series</option>
+            <option value="Reading">Reading</option>
+            <option value="Plan to Read">Plan to Read</option>
+            <option value="Completed">Completed</option>
+            <option value="On Hold">On Hold</option>
+          </select>
+          <button class="btn-secondary" onclick="goHome()">← Back Home</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="box">
+      <h3>Chapters</h3>
+      <div class="ch-controls">
+        <input id="chSearch" type="text" placeholder="Filter chapter..." oninput="renderChapterList()" />
+        <button id="sortBtn" class="btn-secondary" style="white-space:nowrap;" onclick="toggleSort()">Newest</button>
+      </div>
+      <div id="chapterList"></div>
+    </div>
+  </main>
+
+  <!-- CHAPTER HUB -->
+  <main id="chapterHubView" class="hidden">
+    <div class="hub-toolbar">
+      <span id="hubTopLabel">Chap 1 · EN</span>
+      <button class="btn-secondary" style="padding:5px 10px;font-size:12px;" onclick="openSeries(currentSeriesId)">Series</button>
+    </div>
+
+    <div class="hub-selects">
+      <select id="hubChSelect" onchange="openChapterHub(currentSeriesId, Number(this.value))"></select>
+      <select id="hubLangSelect" onchange="renderHubSources()">
+        <option value="EN">English</option>
+        <option value="ES">Español</option>
+        <option value="JP">日本語</option>
+      </select>
+      <select id="hubGroupSelect" onchange="renderHubSources()">
+        <option value="Official">Official</option>
+        <option value="Alt">Alt / Search</option>
+      </select>
+    </div>
+
+    <div class="hub-stamp" id="hubStamp"></div>
+
+    <div class="hub-banner">
+      <h2 id="hubBannerTitle"></h2>
+      <p>No panels hosted here. Use the external search links or official button below, then return to log your progress.</p>
+      <p style="margin-top:8px;"><a href="#hubComments">Jump to chapter notes & comments ↓</a></p>
+    </div>
+
+    <div class="source-stack" id="hubSearchLinks"></div>
+    <a class="official-btn" id="hubOfficialLink" href="#" target="_blank" rel="noopener noreferrer">
+      <span id="hubOfficialText">Visit Official Site</span>
+      <span>↗</span>
+    </a>
+
+    <div class="note-box">
+      <textarea id="seriesNoteInput" placeholder="Add your personal note (saved in guest mode or your account)."></textarea>
+      <div class="note-actions">
+        <span id="noteSavedMsg">Saved locally</span>
+        <button class="btn-secondary" style="padding:6px 12px;font-size:12px;" onclick="saveSeriesNote()">Save Note</button>
+      </div>
+    </div>
+
+    <div class="rate-panel">
+      <div class="rate-status" id="rateStatus">You haven't rated this series yet.</div>
+      <div class="stars-row" id="starsRow"></div>
+      <div class="badge-count" id="addedByLabel" style="display:inline-block;">Added by community</div>
+    </div>
+
+    <div class="hub-mini-bar">
+      <button id="markReadBtn" class="btn-secondary" style="padding:7px 12px;font-size:12px;" onclick="toggleCurrentChapterRead()">✓ Mark Read</button>
+      <div class="right-tools">
+        <button class="btn-secondary" style="padding:7px 10px;font-size:12px;" onclick="shareHub()">Share</button>
+        <button class="btn-secondary" style="padding:7px 10px;font-size:12px;" onclick="openSeries(currentSeriesId)">Back</button>
+      </div>
+    </div>
+
+    <div class="prev-next-bar">
+      <button id="prevChBtn" class="pn-btn" onclick="goChapter(-1)">
+        <strong>&lt; Prev</strong>
+        <span id="prevChSub">-</span>
+      </button>
+      <button id="nextChBtn" class="pn-btn" onclick="goChapter(1)">
+        <strong>Next &gt;</strong>
+        <span id="nextChSub">-</span>
+      </button>
+    </div>
+
+    <div id="hubComments"></div>
+    <form class="comment-form" onsubmit="addComment(event)">
+      <input id="commentInput" type="text" placeholder="What did you notice in this chapter?" required />
+      <button class="btn-primary" type="submit">Post</button>
+    </form>
+
+    <button class="floating-next" id="floatingNextBtn" onclick="goChapter(1)">Next &gt;</button>
+  </main>
+
+  <script>
+    const catalog = [
+      {
+        id: "omniscient-reader",
+        title: "Omniscient Reader's Viewpoint",
+        altTitle: "ORV",
+        type: "Manhwa",
+        status: "Ongoing",
+        rating: "9.3",
+        updated: "1h ago",
+        addedBy: "Mina",
+        popular: true,
+        cover: "https://placehold.co/300x450/332222/fecaca?text=ORV",
+        description: "The sole reader of a webnovel faces its apocalypse firsthand.",
+        officialName: "WEBTOON",
+        officialUrl: "https://www.webtoons.com/en/search?keyword=Omniscient%20Reader",
+        chapters: [
+          { num: 1, title: "Chapter 1", date: "Dec 19, 2026" },
+          { num: 2, title: "Chapter 2", date: "Dec 28, 2026" },
+          { num: 3, title: "Chapter 3", date: "Dec 29, 2026" }
+        ]
+      },
+      {
+        id: "solo-leveling",
+        title: "Solo Leveling",
+        altTitle: "I Level Up Alone",
+        type: "Manhwa",
+        status: "Completed",
+        rating: "9.4",
+        updated: "2h ago",
+        addedBy: "Alexxlx",
+        popular: true,
+        cover: "https://placehold.co/300x450/27272a/fed7aa?text=Solo+Leveling",
+        description: "The weakest E-rank hunter awakens a hidden system inside a double dungeon.",
+        officialName: "Tapas",
+        officialUrl: "https://tapas.io/search?q=Solo%20Leveling",
+        chapters: [
+          { num: 1, title: "Chapter 1", date: "Dec 18, 2026" },
+          { num: 2, title: "Chapter 2", date: "Dec 21, 2026" },
+          { num: 3, title: "Chapter 3", date: "Dec 29, 2026" }
+        ]
+      },
+      {
+        id: "greatest-estate",
+        title: "The Greatest Estate Developer",
+        altTitle: "World's Best Engineer",
+        type: "Manhwa",
+        status: "Ongoing",
+        rating: "9.5",
+        updated: "5h ago",
+        addedBy: "Sora",
+        popular: true,
+        cover: "https://placehold.co/300x450/3f2e28/ffedd5?text=Estate+Dev",
+        description: "An engineering student rebuilds a bankrupt noble estate using modern blueprints.",
+        officialName: "WEBTOON",
+        officialUrl: "https://www.webtoons.com/en/search?keyword=The%20Greatest%20Estate%20Developer",
+        chapters: [
+          { num: 1, title: "Chapter 1", date: "Dec 20, 2026" },
+          { num: 2, title: "Chapter 2", date: "Dec 27, 2026" }
+        ]
+      },
+      {
+        id: "blue-box",
+        title: "Blue Box",
+        altTitle: "Ao no Hako",
+        type: "Manga",
+        status: "Ongoing",
+        rating: "8.8",
+        updated: "1d ago",
+        addedBy: "Ren",
+        popular: false,
+        cover: "https://placehold.co/300x450/2a2d34/e5e7eb?text=Blue+Box",
+        description: "A badminton player shares a roof with the school's basketball star.",
+        officialName: "MANGA Plus",
+        officialUrl: "https://mangaplus.shueisha.co.jp/updates",
+        chapters: [
+          { num: 1, title: "Chapter 1", date: "Dec 15, 2026" },
+          { num: 2, title: "Chapter 2", date: "Dec 28, 2026" }
+        ]
+      }
+    ];
+
+    const USERS_KEY = "sochrached_users_v3";
+    const SESSION_KEY = "sochrached_session_v3";
+    const GUEST_KEY = "sochrached_guest_v3";
+    const emptyData = () => ({ tracking: {}, read: {}, notes: {}, ratings: {}, comments: {} });
+
+    let authMode = "signup";
+    let currentUser = localStorage.getItem(SESSION_KEY) || null;
+    let currentSeriesId = null;
+    let currentChIdx = 0;
+    let sortNewest = true;
+
+    const getUsers = () => JSON.parse(localStorage.getItem(USERS_KEY) || "{}");
+    const saveUsers = (u) => localStorage.setItem(USERS_KEY, JSON.stringify(u));
+
+    function getUserData() {
+      if (currentUser && getUsers()[currentUser]) {
+        return { ...emptyData(), ...getUsers()[currentUser].data };
+      }
+      return { ...emptyData(), ...JSON.parse(localStorage.getItem(GUEST_KEY) || "{}") };
+    }
+
+    function saveUserData(data) {
+      if (currentUser && getUsers()[currentUser]) {
+        const users = getUsers();
+        users[currentUser].data = data;
+        saveUsers(users);
+      } else {
+        localStorage.setItem(GUEST_KEY, JSON.stringify(data));
+      }
+    }
+
+    function updateUserPill() {
+      userPill.textContent = currentUser ? `${currentUser}` : "Account";
+      signedInRow.classList.toggle("hidden", !currentUser);
+    }
+
+    function openAuthModal() {
+      authErr.textContent = "";
+      updateUserPill();
+      authModal.classList.remove("hidden");
+    }
+
+    function closeAuthModal() { authModal.classList.add("hidden"); }
+
+    function setAuthMode(mode) {
+      authMode = mode;
+      tabSignup.classList.toggle("active", mode === "signup");
+      tabLogin.classList.toggle("active", mode === "login");
+      authSubmitBtn.textContent = mode === "signup" ? "Create Account" : "Log In";
+      authErr.textContent = "";
+    }
+
+    function submitAuth(e) {
+      e.preventDefault();
+      const u = authUser.value.trim();
+      const p = authPass.value;
+      const users = getUsers();
+      if (p.length < 4) return (authErr.textContent = "Password must be at least 4 characters.");
+      if (authMode === "signup") {
+        if (users[u]) return (authErr.textContent = "Username already exists.");
+        users[u] = { pass: p, data: getUserData() };
+        saveUsers(users);
+      } else if (!users[u] || users[u].pass !== p) {
+        return (authErr.textContent = "Invalid credentials.");
+      }
+      currentUser = u;
+      localStorage.setItem(SESSION_KEY, u);
+      updateUserPill();
+      closeAuthModal();
+      renderHome(catalog);
+    }
+
+    function logout() {
+      currentUser = null;
+      localStorage.removeItem(SESSION_KEY);
+      updateUserPill();
+      closeAuthModal();
+      renderHome(catalog);
+    }
+
+    function switchView(id) {
+      ["homeView", "detailView", "chapterHubView"].forEach(v => document.getElementById(v).classList.toggle("hidden", v !== id));
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    const cardHTML = (s, sub) => `
+      <div class="card" onclick="openSeries('${s.id}')">
+        <div class="poster-wrap">
+          <img src="${s.cover}" alt="${s.title}" />
+          <span class="rating-tag">★ ${s.rating}</span>
+          <span class="type-tag">${s.type}</span>
+        </div>
+        <div class="card-title">${s.title}</div>
+        <div class="card-sub">${sub}</div>
+      </div>`;
+
+    function goHome() { globalSearch.value = ""; renderHome(catalog); switchView("homeView"); }
+    function handleSearch(q) {
+      const t = q.trim().toLowerCase();
+      if (!homeView.classList.contains("hidden")) {
+        renderHome(t ? catalog.filter(s => s.title.toLowerCase().includes(t)) : catalog);
+      }
+    }
+
+    function getRecentlyUpdatedChapters(list) {
+      const rows = [];
+      list.forEach(s => {
+        s.chapters.forEach((ch, idx) => {
+          rows.push({ seriesId: s.id, seriesTitle: s.title, cover: s.cover, chIdx: idx, num: ch.num, date: ch.date });
+        });
+      });
+      rows.sort((a, b) => new Date(b.date) - new Date(a.date) || b.num - a.num);
+      return rows;
+    }
+
+    function renderHome(list) {
+      const data = getUserData();
+      const tracked = Object.keys(data.tracking).map(id => catalog.find(s => s.id === id)).filter(Boolean);
+      trackCount.textContent = tracked.length;
+      trackingContainer.innerHTML = tracked.length
+        ? `<div class="track-grid">${tracked.map(s => cardHTML(s, data.tracking[s.id])).join("")}</div>`
+        : `<div class="empty-box">Tracking list is empty. Open any card and set a status to save it here.</div>`;
+
+      latestCount.textContent = list.length;
+      latestShelf.innerHTML = list.map(s => cardHTML(s, `Ch ${s.chapters.at(-1).num} · ${s.updated}`)).join("");
+      popularShelf.innerHTML = list.filter(s => s.popular).map(s => cardHTML(s, `${s.status} · ${s.chapters.length} ch`)).join("");
+
+      const recentCh = getRecentlyUpdatedChapters(list);
+      recentChCount.textContent = recentCh.length;
+      recentChaptersGrid.innerHTML = recentCh.map(r => `
+        <article class="recent-ch-card" onclick="openChapterHub('${r.seriesId}', ${r.chIdx})">
+          <div class="recent-ch-poster">
+            <img src="${r.cover}" alt="${r.seriesTitle}" />
+            <span class="ch-chip">Ch. ${r.num}</span>
+          </div>
+          <div class="recent-ch-body">
+            <div class="recent-ch-series">${r.seriesTitle}</div>
+            <div class="recent-ch-meta">${r.date}</div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    function openSeries(id) {
+      const s = catalog.find(x => x.id === id);
+      if (!s) return;
+      currentSeriesId = id;
+      const data = getUserData();
+      detailBlur.style.backgroundImage = `url('${s.cover}')`;
+      detailCover.src = s.cover;
+      detailTitle.textContent = s.title;
+      detailDesc.textContent = s.description;
+      detailPills.innerHTML = `<span class="pill pill-hot">${s.status}</span><span class="pill">${s.type}</span><span class="pill">★ ${s.rating}</span>`;
+      trackStatusSelect.value = data.tracking[id] || "";
+      chSearch.value = "";
+      renderChapterList();
+      switchView("detailView");
+    }
+
+    function updateTrackStatus(val) {
+      const data = getUserData();
+      if (!val) delete data.tracking[currentSeriesId];
+      else data.tracking[currentSeriesId] = val;
+      saveUserData(data);
+    }
+
+    function toggleSort() { sortNewest = !sortNewest; sortBtn.textContent = sortNewest ? "Newest" : "Oldest"; renderChapterList(); }
+
+    function renderChapterList() {
+      const s = catalog.find(x => x.id === currentSeriesId);
+      const read = getUserData().read[currentSeriesId] || [];
+      const q = chSearch.value.trim().toLowerCase();
+      let list = s.chapters.map((ch, idx) => ({ ...ch, idx }));
+      if (q) list = list.filter(ch => ch.title.toLowerCase().includes(q));
+      if (sortNewest) list.reverse();
+      chapterList.innerHTML = list.map(ch => {
+        const done = read.includes(ch.num);
+        return `<div class="ch-row ${done ? "read" : ""}" onclick="openChapterHub('${s.id}', ${ch.idx})"><div><div class="ch-name">${ch.title}</div><div class="ch-meta">${ch.date}</div></div><span class="ch-status">${done ? "✓ Read" : "Open →"}</span></div>`;
+      }).join("");
+    }
+
+    function openChapterHub(seriesId, idx) {
+      const s = catalog.find(x => x.id === seriesId);
+      if (!s || !s.chapters[idx]) return;
+      currentSeriesId = seriesId;
+      currentChIdx = idx;
+      const ch = s.chapters[idx];
+      const data = getUserData();
+
+      hubChSelect.innerHTML = s.chapters.map((c, i) => `<option value="${i}" ${i === idx ? "selected" : ""}>Ch ${c.num}</option>`).join("");
+      hubStamp.textContent = `${ch.date} · ${s.title}`;
+      hubBannerTitle.textContent = `Chapter ${ch.num}`;
+      renderHubSources();
+
+      hubOfficialLink.href = s.officialUrl;
+      hubOfficialText.textContent = `Visit Official Site: ${s.officialName}`;
+      seriesNoteInput.value = data.notes?.[s.id] || "";
+      noteSavedMsg.textContent = currentUser ? `Saved to ${currentUser}` : "Saved in guest mode";
+      addedByLabel.textContent = `Added by our user: ${s.addedBy}`;
+
+      renderRating();
+      updateMarkReadBtn();
+      renderComments();
+
+      const prev = s.chapters[idx - 1], next = s.chapters[idx + 1];
+      prevChBtn.disabled = !prev;
+      nextChBtn.disabled = !next;
+      floatingNextBtn.disabled = !next;
+      prevChSub.textContent = prev ? `Ch. ${prev.num}` : "None";
+      nextChSub.textContent = next ? `Ch. ${next.num}` : "Latest";
+      switchView("chapterHubView");
+    }
+
+    function renderHubSources() {
+      const s = catalog.find(x => x.id === currentSeriesId);
+      const ch = s.chapters[currentChIdx];
+      const lang = hubLangSelect.value;
+      const mode = hubGroupSelect.value;
+      hubTopLabel.textContent = `Chap ${ch.num} · ${lang}`;
+
+      const queries = [
+        `Search Ch. ${ch.num} ${s.title} (${lang}) on Google`,
+        `Search Ch. ${ch.num} ${s.altTitle} (${lang}) on Google`,
+        mode === "Alt" ? `Search ${s.title} chapter ${ch.num} wiki/tracker` : `Search ${s.title} official release`
+      ];
+      hubSearchLinks.innerHTML = queries.map(q => {
+        const url = `https://www.google.com/search?q=${encodeURIComponent(q)}`;
+        return `<a class="search-row-btn" href="${url}" target="_blank" rel="noopener noreferrer"><span class="row-icon">⌕</span><span class="flag">${lang}</span><span>${q}</span></a>`;
+      }).join("");
+    }
+
+    function saveSeriesNote() {
+      const data = getUserData();
+      data.notes[currentSeriesId] = seriesNoteInput.value.trim();
+      saveUserData(data);
+      noteSavedMsg.textContent = "Note saved ✓";
+    }
+
+    function renderRating() {
+      const userScore = getUserData().ratings?.[currentSeriesId] || 0;
+      rateStatus.textContent = userScore ? `Your rating: ${userScore} / 5` : "You haven't rated this series yet.";
+      starsRow.innerHTML = [1, 2, 3, 4, 5].map(n =>
+        `<button class="star-btn ${n <= userScore ? "active" : ""}" onclick="setRating(${n})">★</button>`
+      ).join("");
+    }
+
+    function setRating(n) {
+      const data = getUserData();
+      data.ratings[currentSeriesId] = n;
+      saveUserData(data);
+      renderRating();
+    }
+
+    function updateMarkReadBtn() {
+      const s = catalog.find(x => x.id === currentSeriesId);
+      const ch = s.chapters[currentChIdx];
+      const read = getUserData().read[currentSeriesId] || [];
+      markReadBtn.textContent = read.includes(ch.num) ? "✓ Read" : "Mark Read";
+    }
+
+    function toggleCurrentChapterRead() {
+      const s = catalog.find(x => x.id === currentSeriesId);
+      const ch = s.chapters[currentChIdx];
+      const data = getUserData();
+      data.read[currentSeriesId] = data.read[currentSeriesId] || [];
+      const arr = data.read[currentSeriesId];
+      data.read[currentSeriesId] = arr.includes(ch.num) ? arr.filter(n => n !== ch.num) : [...arr, ch.num];
+      saveUserData(data);
+      updateMarkReadBtn();
+    }
+
+    function renderComments() {
+      const key = `${currentSeriesId}:${currentChIdx}`;
+      const list = getUserData().comments?.[key] || [];
+      hubComments.innerHTML = list.map(c =>
+        `<div class="comment-item"><div class="comment-head"><strong>${c.user}</strong><span>${c.time}</span></div><div>${c.text}</div></div>`
+      ).join("");
+    }
+
+    function addComment(e) {
+      e.preventDefault();
+      const text = commentInput.value.trim();
+      if (!text) return;
+      const data = getUserData();
+      const key = `${currentSeriesId}:${currentChIdx}`;
+      data.comments[key] = data.comments[key] || [];
+      data.comments[key].push({ user: currentUser || "Guest", text, time: "Just now" });
+      saveUserData(data);
+      commentInput.value = "";
+      renderComments();
+    }
+
+    function shareHub() {
+      const s = catalog.find(x => x.id === currentSeriesId);
+      const ch = s.chapters[currentChIdx];
+      navigator.clipboard?.writeText(`${s.title} — ${ch.title}`);
+      alert("Chapter info copied.");
+    }
+
+    function goChapter(dir) { openChapterHub(currentSeriesId, currentChIdx + dir); }
+
+    updateUserPill();
+    renderHome(catalog);
+  </script>
+</body>
+</html>
