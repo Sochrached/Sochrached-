@@ -1005,8 +1005,20 @@
 
     function goChapter(dir) { openChapterHub(currentSeriesId, currentChIdx + dir); }
 
-    updateUserPill();
-    renderHome(catalog);
+    fetch("./catalog.json", { cache: "no-store" })
+  .then(r => (r.ok ? r.json() : null))
+  .then(data => {
+    if (Array.isArray(data) && data.length) {
+      catalog.splice(0, catalog.length, ...data);
+      renderHome(catalog);
+    }
+  })
+  .catch(() => {});
+
+updateUserPill();
+renderHome(catalog);
+
+    
   </script>
 </body>
 </html>
